@@ -1,0 +1,152 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #07070d;
+  --bg-terminal: #0d0e17;
+  --bg-elevated: #121423;
+  --border-subtle: rgba(139, 152, 255, 0.14);
+  --border-strong: rgba(167, 139, 250, 0.34);
+  --accent-indigo: #818cf8;
+  --accent-violet: #a78bfa;
+  --accent-sky: #60a5fa;
+  --text-primary: #eef0ff;
+  --text-muted: #94a3b8;
+  --scrollbar-thumb: #4f46e5;
+  --scrollbar-track: #0d0e17;
+
+  color-scheme: dark;
+  accent-color: var(--accent-indigo);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  min-height: 100%;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+::selection {
+  background-color: rgba(129, 140, 248, 0.32);
+  color: #ffffff;
+}
+
+:where(a, button, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-violet);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.terminal-prompt input:focus,
+.terminal-prompt input:focus-visible {
+  outline: none;
+}
+
+.ui-interactive {
+  transition:
+    background-color 150ms ease-out,
+    border-color 150ms ease-out,
+    color 150ms ease-out,
+    box-shadow 150ms ease-out,
+    scale 150ms ease-out;
+}
+
+.ui-interactive:hover {
+  border-color: var(--border-strong);
+  box-shadow: 0 2px 12px rgba(99, 102, 241, 0.14);
+}
+
+.ui-interactive:active {
+  scale: 0.97;
+}
+
+.terminal-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+@supports not (scrollbar-color: auto) {
+  .terminal-scroll {
+    scrollbar-width: auto;
+  }
+
+  .terminal-scroll::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .terminal-scroll::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 9999px;
+  }
+
+  .terminal-scroll::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+}
+
+@keyframes status-pulse {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 rgba(129, 140, 248, 0.45);
+  }
+  50% {
+    opacity: 0.65;
+    box-shadow: 0 0 0 6px rgba(129, 140, 248, 0);
+  }
+}
+
+@keyframes entry-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pill-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.status-dot {
+  animation: status-pulse 2.4s ease-in-out infinite;
+}
+
+.terminal-entry-in {
+  animation: entry-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.status-pill-in {
+  animation: pill-in 240ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-dot,
+  .terminal-entry-in,
+  .status-pill-in {
+    animation: none;
+  }
+
+  .ui-interactive {
+    transition: none;
+  }
+}
