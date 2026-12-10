@@ -24,7 +24,7 @@ export const projects: Project[] = [
     repoName: 'tikvi4ka/ivadl-video-retrieval',
     domain: 'Computer Vision · Multimodal Retrieval',
     stack: ['Python', 'PyTorch', 'SigLIP', 'MiniLM', 'Qdrant', 'Flask', 'Ollama (LLaVA)', 'FFmpeg'],
-    visibility: 'private-soon',
+    visibility: 'public',
     repoUrl: 'https://github.com/tikvi4ka/ivadl-video-retrieval',
     summary:
       'A natural-language video search tool built on ~25 hours of V3C1 footage. It pairs visual keyframe matching (SigLIP) with text search over LLaVA-generated shot descriptions (MiniLM) in Qdrant, letting you jump straight to matching moments in the browser.',
