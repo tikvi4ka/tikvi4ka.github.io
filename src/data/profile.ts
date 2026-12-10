@@ -44,7 +44,7 @@ export const profile: Profile = {
     'FFmpeg',
   ],
   shortBio: 'Exploring the space between AI, full-stack software, and low-level hardware.',
-  bio: 'I study Robotics & Artificial Intelligence at AAU Klagenfurt and work in Component Verification at Infineon, where I focus on automating manual engineering workflows. Outside work, my projects span multimodal video retrieval, real-time full-stack web apps, and digital hardware design in VHDL. I enjoy turning complex processes into fast, reliable, end-to-end systems.',
+  bio: "I study Robotics & Artificial Intelligence at AAU Klagenfurt and work on engineering workflow automation at Infineon. I'm interested in machine learning, embedded systems and pretty much anything that connects software with hardware. Outside of tech, you'll usually find me in the mountains or behind a camera.",
   links: {
     github: 'https://github.com/tikvi4ka',
     email: 'eknedeva@edu.aau.at',

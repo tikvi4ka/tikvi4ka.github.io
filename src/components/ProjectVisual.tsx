@@ -30,6 +30,31 @@ function valueAtTime(transitions: [number, number][], timeNs: number): number {
   return val;
 }
 
+interface MountainCarState {
+  x: number;
+  v: number;
+  phi: number;
+  action: number;
+}
+
+function buildMountainCarTrajectory(): MountainCarState[] {
+  const states: MountainCarState[] = [];
+  let x = -0.52;
+  let v = 0;
+  for (let step = 0; step < 200; step++) {
+    const action = v >= 0 ? 2 : 0;
+    const phi = 100 * (Math.sin(3 * x) + 0.5 * v * v * 20);
+    states.push({ x, v, phi, action });
+    if (x >= 0.5) break;
+    v = Math.max(-0.07, Math.min(0.07, v + (action - 1) * 0.001 - 0.0025 * Math.cos(3 * x)));
+    x = Math.max(-1.2, Math.min(0.6, x + v));
+    if (x <= -1.2 && v < 0) v = 0;
+  }
+  return states;
+}
+
+const MOUNTAINCAR_TRAJECTORY = buildMountainCarTrajectory();
+
 interface ProjectVisualProps {
   mode: VisualMode;
 }
@@ -658,6 +683,220 @@ function VisualLayer({ mode, phase }: VisualLayerProps) {
       );
     };
 
+    const drawMountainCar = (t: number) => {
+      ctx.clearRect(0, 0, width, height);
+      const pad = 28;
+      const traj = MOUNTAINCAR_TRAJECTORY;
+      const total = traj.length;
+
+      const stepFloat = reducedMotion
+        ? Math.floor(total * 0.68)
+        : ((t * 15) % (total + 18));
+      const idx = Math.min(total - 1, Math.floor(stepFloat));
+      const nextIdx = Math.min(total - 1, idx + 1);
+      const frac = stepFloat >= total - 1 ? 0 : stepFloat - idx;
+      const a = traj[idx];
+      const b = traj[nextIdx];
+      const curX = a.x + (b.x - a.x) * frac;
+      const curV = a.v + (b.v - a.v) * frac;
+      const curPhi = a.phi + (b.phi - a.phi) * frac;
+
+      const xMin = -1.2;
+      const xMax = 0.6;
+      const baseY = height * 0.62;
+      const amp = Math.min(height * 0.24, 185);
+      const toScreenX = (xVal: number) => ((xVal - xMin) / (xMax - xMin)) * width;
+      const toScreenY = (xVal: number) => baseY - Math.sin(3 * xVal) * amp;
+
+      ctx.strokeStyle = 'rgba(129, 140, 248, 0.08)';
+      ctx.lineWidth = 1;
+      for (let gx = -1.0; gx <= 0.55; gx += 0.25) {
+        const sx = toScreenX(gx);
+        ctx.beginPath();
+        ctx.moveTo(sx, 0);
+        ctx.lineTo(sx, height);
+        ctx.stroke();
+      }
+
+      const samples = 140;
+      const fillGrad = ctx.createLinearGradient(0, baseY - amp, 0, height);
+      fillGrad.addColorStop(0, 'rgba(99, 102, 241, 0.14)');
+      fillGrad.addColorStop(1, 'rgba(7, 7, 13, 0)');
+      ctx.beginPath();
+      for (let i = 0; i <= samples; i++) {
+        const xv = xMin + (i / samples) * (xMax - xMin);
+        const sx = toScreenX(xv);
+        const sy = toScreenY(xv);
+        if (i === 0) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      }
+      ctx.lineTo(width, height);
+      ctx.lineTo(0, height);
+      ctx.closePath();
+      ctx.fillStyle = fillGrad;
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(129, 140, 248, 0.42)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (let i = 0; i <= samples; i++) {
+        const xv = xMin + (i / samples) * (xMax - xMin);
+        const sx = toScreenX(xv);
+        const sy = toScreenY(xv);
+        if (i === 0) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+
+      const goalX = toScreenX(0.5);
+      const goalY = toScreenY(0.5);
+      ctx.strokeStyle = 'rgba(167, 139, 250, 0.45)';
+      ctx.lineWidth = 1.25;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(goalX, Math.max(pad, goalY - 90));
+      ctx.lineTo(goalX, goalY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.strokeStyle = 'rgba(167, 139, 250, 0.85)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(goalX, goalY);
+      ctx.lineTo(goalX, goalY - 36);
+      ctx.stroke();
+
+      ctx.fillStyle = curX >= 0.5 ? 'rgba(196, 181, 253, 0.92)' : 'rgba(167, 139, 250, 0.72)';
+      ctx.beginPath();
+      ctx.moveTo(goalX, goalY - 36);
+      ctx.lineTo(goalX + 20, goalY - 29);
+      ctx.lineTo(goalX, goalY - 22);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(167, 139, 250, 0.56)';
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.fillText('goal x=0.5', Math.min(width - 78, goalX - 24), goalY + 18);
+
+      const trailStart = Math.max(0, idx - 26);
+      for (let i = trailStart; i < idx; i++) {
+        const p0 = traj[i];
+        const p1 = traj[i + 1];
+        const alpha = ((i - trailStart + 1) / (idx - trailStart + 1)) * 0.55;
+        ctx.strokeStyle = `rgba(96, 165, 250, ${alpha.toFixed(3)})`;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(toScreenX(p0.x), toScreenY(p0.x));
+        ctx.lineTo(toScreenX(p1.x), toScreenY(p1.x));
+        ctx.stroke();
+      }
+
+      const carSx = toScreenX(curX);
+      const carSy = toScreenY(curX);
+      const slopeScreen =
+        (-3 * Math.cos(3 * curX) * amp) / (width / (xMax - xMin));
+      const angle = Math.atan(slopeScreen);
+
+      const glow = ctx.createRadialGradient(carSx, carSy, 2, carSx, carSy, 32);
+      glow.addColorStop(0, 'rgba(167, 139, 250, 0.5)');
+      glow.addColorStop(1, 'rgba(167, 139, 250, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(carSx, carSy, 32, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.translate(carSx, carSy);
+      ctx.rotate(angle);
+      ctx.fillStyle = 'rgba(96, 165, 250, 0.9)';
+      ctx.strokeStyle = 'rgba(224, 231, 255, 0.85)';
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.roundRect(-12, -13, 24, 10, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(196, 181, 253, 0.92)';
+      ctx.beginPath();
+      ctx.arc(-7, -2, 3.2, 0, Math.PI * 2);
+      ctx.arc(7, -2, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      const vecLen = curV * 520;
+      if (Math.abs(vecLen) > 4) {
+        ctx.strokeStyle = 'rgba(196, 181, 253, 0.8)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, -19);
+        ctx.lineTo(vecLen, -19);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      const boxW = Math.min(228, Math.max(150, width * 0.22));
+      const boxH = Math.min(132, Math.max(96, height * 0.18));
+      const boxX = pad;
+      const boxY = pad + 8;
+
+      ctx.fillStyle = 'rgba(12, 13, 24, 0.56)';
+      ctx.strokeStyle = 'rgba(129, 140, 248, 0.22)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(boxX, boxY, boxW, boxH, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      const px = (xv: number) => boxX + 14 + ((xv - xMin) / (xMax - xMin)) * (boxW - 28);
+      const py = (vv: number) => boxY + boxH - 18 - ((vv + 0.07) / 0.14) * (boxH - 38);
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+      ctx.beginPath();
+      ctx.moveTo(boxX + 12, py(0));
+      ctx.lineTo(boxX + boxW - 12, py(0));
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(129, 140, 248, 0.25)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      traj.forEach((pt, i) => {
+        const sx = px(pt.x);
+        const sy = py(pt.v);
+        if (i === 0) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      });
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(96, 165, 250, 0.86)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (let i = 0; i <= idx; i++) {
+        const sx = px(traj[i].x);
+        const sy = py(traj[i].v);
+        if (i === 0) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      }
+      ctx.lineTo(px(curX), py(curV));
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(196, 181, 253, 0.96)';
+      ctx.beginPath();
+      ctx.arc(px(curX), py(curV), 3.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(167, 139, 250, 0.68)';
+      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.fillText('phase space (x, v)', boxX + 12, boxY + 15);
+
+      const vLabel = `${curV >= 0 ? '+' : ''}${curV.toFixed(3)}`;
+      ctx.fillStyle = 'rgba(167, 139, 250, 0.56)';
+      ctx.font = '11px "JetBrains Mono", monospace';
+      ctx.fillText(
+        `GYM MountainCar-v0 · step ${idx + 1}/${total} · x=${curX.toFixed(2)} · v=${vLabel} · Φ=${curPhi.toFixed(1)} · PER α=0.8`,
+        pad,
+        height - 24
+      );
+    };
+
     const renderFrame = (timeMs: number) => {
       const t = timeMs / 1000;
       if (mode === 'video-retrieval') {
@@ -666,6 +905,8 @@ function VisualLayer({ mode, phase }: VisualLayerProps) {
         drawSmartBook(t);
       } else if (mode === 'esdr') {
         drawEsdr(t);
+      } else if (mode === 'mountaincar') {
+        drawMountainCar(t);
       } else {
         drawOverview(t);
       }

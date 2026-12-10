@@ -1,7 +1,7 @@
-export type VisualMode = 'overview' | 'video-retrieval' | 'smart-book' | 'esdr';
+export type VisualMode = 'overview' | 'video-retrieval' | 'smart-book' | 'esdr' | 'mountaincar';
 
 export interface Project {
-  slug: 'video-retrieval' | 'smart-book' | 'esdr';
+  slug: 'video-retrieval' | 'smart-book' | 'esdr' | 'mountaincar';
   aliases: string[];
   title: string;
   repoName: string;
@@ -82,6 +82,25 @@ export const projects: Project[] = [
     ],
     visualMode: 'esdr',
     telemetryLabel: 'BU <-> TC I2C · GHDL PASS',
+  },
+  {
+    slug: 'mountaincar',
+    aliases: ['mountaincar-dqn', 'dqn', 'rl', 'car'],
+    title: 'MountainCar DQN',
+    repoName: 'tikvi4ka/mountaincar-dqn',
+    domain: 'Reinforcement Learning · Deep Q-Networks',
+    stack: ['Python', 'TensorFlow', 'Keras', 'Gymnasium', 'NumPy', 'Matplotlib'],
+    visibility: 'public',
+    repoUrl: 'https://github.com/tikvi4ka/mountaincar-dqn',
+    summary:
+      'A Deep Q-Network agent that solves Gymnasium MountainCar-v0 from raw 2D state. Because sparse -1 rewards stall naive training, it combines energy-based potential reward shaping with Prioritized Experience Replay so the car learns the back-and-forth momentum swing up the hill.',
+    highlights: [
+      'Potential-based reward shaping (Ng et al., 1999) scores mechanical energy (height + kinetic energy) to guide exploration without changing the optimal policy.',
+      'Custom SumTree-backed Prioritized Experience Replay (O(log n) sampling, importance-sampling weights) focuses updates on rare high-TD-error transitions.',
+      '256×256 Keras Q-network with Huber loss, gradient clipping, Polyak target updates (τ = 0.005), and save-best checkpointing over a 100-episode rolling average.',
+    ],
+    visualMode: 'mountaincar',
+    telemetryLabel: 'GYM MOUNTAINCAR-V0 · DQN + PER',
   },
 ];
 

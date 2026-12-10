@@ -39,6 +39,7 @@ const QUICK_COMMANDS = [
   { label: 'open video-retrieval', cmd: 'open video-retrieval' },
   { label: 'open smart-book', cmd: 'open smart-book' },
   { label: 'open esdr', cmd: 'open esdr' },
+  { label: 'open mountaincar', cmd: 'open mountaincar' },
   { label: 'whoami', cmd: 'whoami' },
   { label: 'clear', cmd: 'clear' },
 ];
@@ -250,7 +251,7 @@ export default function TerminalPortfolio() {
           pushEntry('command', trimmed);
           pushEntry(
             'error',
-            `Project '${arg}' not found. Try: video-retrieval, smart-book, or esdr.`
+            `Project '${arg}' not found. Try: ${projects.map((p) => p.slug).join(', ')}.`
           );
         }
         break;
